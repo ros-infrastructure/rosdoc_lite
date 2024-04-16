@@ -136,7 +136,12 @@ def prepare_tagfiles(tagfile_spec, tagfile_dir, output_subfolder):
                 tagfile_name = os.path.basename(tag_pair['location'])
                 tagfile_path = os.path.join(tagfile_dir, tagfile_name)
                 tagfile = open(tagfile_path, 'w')
-                tagfile.write(ret.read())
+                if sys.version_info.major < 3:
+                    # python 2
+                    tagfile.write(ret.read())
+                else:
+                    # python 3
+                    tagfile.write(ret.read().decode(ret.headers.get_content_charset() or 'utf-8'))
                 tagfile.close()
                 tagfile_string += "%s=%s " % (tagfile_path, get_doc_path(output_subfolder, tag_pair))
             except (URLError, HTTPError) as e:
